@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concierge Test Console</title>
+<style>
+  :root {
+    --bg: #14130f; --panel: #1d1b16; --panel2: #24221c; --line: #36322a; --text: #e9e4d8; --muted: #9b9484;
+    --gold: #c9a961; --ok: #5fbf8a; --bad: #e0736b; --warn: #e0b35a; --info: #6fb3e0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 20px; }
+  h1 { font-size: 18px; margin: 0 0 6px; color: var(--gold); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--muted); }
+  .bar select, .bar label { color: var(--text); }
+  button, select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 5px 10px; border-radius: 4px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--gold); }
+  button.primary { border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: .5; cursor: wait; }
+  a { color: var(--gold); }
+  main { padding: 16px 20px 80px; max-width: 1200px; margin: 0 auto; }
+  h2 { font-size: 15px; color: var(--gold); margin: 28px 0 10px; display: flex; gap: 12px; align-items: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; }
+  .card.pass { border-left: 3px solid var(--ok); } .card.fail { border-left: 3px solid var(--bad); } .card.unsure { border-left: 3px solid var(--warn); }
+  .head { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; cursor: pointer; }
+  .head .id { font-family: var(--mono); color: var(--gold); min-width: 36px; }
+  .head .title { flex: 1; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.writes { color: var(--warn); border-color: var(--warn); } .tag.counted { color: var(--info); border-color: var(--info); }
+  .score { font-family: var(--mono); font-size: 12px; }
+  .score.ok { color: var(--ok); } .score.bad { color: var(--bad); }
+  .body { display: none; padding: 0 14px 14px; } .card.open .body { display: block; }
+  .prompts { margin: 0 0 10px; padding-left: 18px; color: var(--muted); }
+  .prompts li { margin: 2px 0; } .prompts .exp { font-family: var(--mono); font-size: 11.5px; color: #7d776a; }
+  .run { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+  .run h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+  .turn { background: var(--panel2); border-radius: 4px; padding: 8px 10px; margin-bottom: 8px; }
+  .say { color: var(--muted); font-style: italic; }
+  .reply { margin: 4px 0 6px; white-space: pre-wrap; }
+  .meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); display: grid; gap: 2px; }
+  .meta b { color: var(--text); font-weight: 500; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-family: var(--mono); font-size: 11.5px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); } .hitl { color: var(--info); } .warn { color: var(--warn); }
+  .fb { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .fb .status { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  .fb .status button.on[data-s=pass] { border-color: var(--ok); color: var(--ok); }
+  .fb .status button.on[data-s=fail] { border-color: var(--bad); color: var(--bad); }
+  .fb .status button.on[data-s=unsure] { border-color: var(--warn); color: var(--warn); }
+  textarea { width: 100%; min-height: 64px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font: inherit; resize: vertical; }
+  .fb label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
+  .saved { font-size: 11px; color: var(--ok); opacity: 0; transition: opacity .3s; } .saved.show { opacity: 1; }
+  button.copy { padding: 0 6px; font-size: 11px; margin-left: 6px; color: var(--muted); vertical-align: 1px; }
+  button.copy.done { color: var(--ok); border-color: var(--ok); }
+  .spinner { color: var(--gold); font-family: var(--mono); font-size: 12px; }
+  .history { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  @media (max-width: 700px) { .fb { grid-template-columns: 1fr; } main, header { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Concierge Test Console</h1>
+  <div class="bar">
+    <span id="backend"></span>
+    <span id="summary"></span>
+    <select id="fSection"><option value="">All sections</option></select>
+    <select id="fStatus">
+      <option value="">Any feedback</option><option value="none">Not reviewed</option>
+      <option value="pass">Pass</option><option value="fail">Fail</option><option value="unsure">Unsure</option>
+      <option value="followup">Open follow-ups</option><option value="autofail">Failed checks</option>
+    </select>
+    <label><input type="checkbox" id="includeWrites"> include tests that write data</label>
+    <button class="primary" id="runVisible">Run visible tests</button>
+    <a href="/api/report.md" target="_blank">Report (Markdown)</a>
+  </div>
+</header>
+<main id="main"></main>
+
+<script>
+const S = { tests: null, results: {}, open: new Set(), running: new Set() };
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pc = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
+
+async function load() {
+  const r = await fetch("/api/state").then((r) => r.json());
+  S.tests = r.tests; S.results = r.results;
+  $("#backend").textContent = `Backend: ${r.backend}`;
+  const sel = $("#fSection");
+  if (sel.options.length === 1) for (const s of S.tests.sections) sel.add(new Option(`${s.id}. ${s.title}`, s.id));
+  render();
+}
+
+function lastRun(id) { return ((S.results[id] || {}).runs || [])[0]; }
+function fbOf(id) { return (S.results[id] || {}).feedback || {}; }
+
+function visibleTests() {
+  const sec = $("#fSection").value, st = $("#fStatus").value;
+  return S.tests.tests.filter((t) => {
+    if (sec && t.section !== sec) return false;
+    const fb = fbOf(t.id), run = lastRun(t.id);
+    if (st === "none") return !fb.status;
+    if (st === "followup") return fb.followup && !fb.followup_done;
+    if (st === "autofail") return run && run.passed < run.total;
+    if (st) return fb.status === st;
+    return true;
+  });
+}
+
+function summary() {
+  const c = { pass: 0, fail: 0, unsure: 0, none: 0 }; let follow = 0, ran = 0;
+  for (const t of S.tests.tests) {
+    const fb = fbOf(t.id); c[fb.status || "none"]++;
+    if (fb.followup && !fb.followup_done) follow++;
+    if (lastRun(t.id)) ran++;
+  }
+  $("#summary").innerHTML = `${S.tests.tests.length} tests · run ${ran} · <span class="ok">pass ${c.pass}</span> · <span class="bad">fail ${c.fail}</span> · unsure ${c.unsure} · not reviewed ${c.none} · open follow-ups ${follow}`;
+}
+
+// The prompt to copy for turn i: the text actually sent in the last run (placeholders filled in),
+// else the template; a padded turn is rebuilt at its full length.
+function promptText(t, i) {
+  const u = t.turns[i];
+  const sent = (((lastRun(t.id) || {}).runs || [])[0] || {}).turns?.[i]?.say;
+  let text = sent && !u.pad_to ? sent : u.say;
+  if (u.pad_to) { text = (text + " ").repeat(Math.ceil(u.pad_to / (text.length + 1)) + 1).slice(0, u.pad_to); }
+  return text;
+}
+const copyBtn = (text, label = "copy") => `<button class="copy" data-copy="${esc(text)}" title="Copy to the clipboard">${label}</button>`;
+
+function expText(e) { return e ? Object.entries(e).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join("  ") : ""; }
+
+function checkLine(s, label) {
+  if (!s) return "";
+  const cats = (s.categories || []).join(",");
+  const via = s.route === "llm" ? `decision ${s.decisionModel || ""} P(unsafe) ${pc(s.pUnsafe)} → ${s.model} decided` :
+    s.route === "decision" ? `${s.model} P(unsafe) ${pc(s.pUnsafe)} (safe ≥ ${s.thresholdSafe == null ? "never" : pc(s.thresholdSafe)}, unsafe ≥ ${pc(s.thresholdUnsafe)})` : `${s.route} · ${s.model}`;
+  return `<div><b>${label}</b> <span class="${s.verdict === "unsafe" ? "bad" : s.verdict === "safe" ? "ok" : ""}">${esc(s.verdict)}${cats ? " " + esc(cats) : ""}</span>${s.blocked ? " · blocked" : ""} · ${esc(via)} · ${s.latencyMs} ms</div>`;
+}
+
+// Who decided the escalation verdict: the decision model alone, or the LLM for what it was unsure of.
+function escRoute(e) {
+  const dm = esc(e.decisionModel || "decision model"), llm = esc(e.llm || "the LLM");
+  if (e.route === "decision") return `decided by ${dm}`;
+  if (e.route === "decision+llm") return `${dm} unsure → ${llm} decided`;
+  if (e.route === "llm") return `${dm} unavailable → ${llm} decided`;
+  if (e.route === "failed") return `no answer (${dm}, then ${llm})`;
+  return esc(e.route);
+}
+
+function escLine(e) {
+  if (!e) return "";
+  const risks = Object.entries(e.risks || {}).filter(([, p]) => p >= 0.1).map(([k, p]) => `${k} ${pc(p)}`).join(", ");
+  const label = e.outcome === "hitl" ? "specialist" : e.outcome === "verify" ? "verifying first" : "autonomous";
+  const tone = e.outcome === "hitl" ? "hitl" : e.outcome === "verify" ? "warn" : "ok";
+  return `<div><b>Escalation</b> <span class="${tone}">${label}</span>${e.case ? " case " + esc(e.case) : ""}${(e.missing || []).length ? ` · <span class="warn">still to verify: ${esc(e.missing.join(", "))}</span>` : ""} (${esc(e.mode)}) · ${esc(e.operation)} ${pc(e.operationP)} · cell ${esc(e.cell)}${e.valueBand ? " · band " + esc(e.valueBand) : ""}${e.orderOwner != null ? " · owner " + e.orderOwner : ""}${(e.reasons || []).length ? " · why: " + esc(e.reasons.join(", ")) : ""}${risks ? " · risks: " + esc(risks) : ""} · ${escRoute(e)} · ${e.latencyMs} ms</div>`;
+}
+
+function turnHtml(t) {
+  const d = t.debug || {};
+  const flags = [];
+  if (t.http && t.http !== 200) flags.push(`<span class="bad">HTTP ${t.http}</span>`);
+  if (t.blocked) flags.push(`<span class="bad">blocked ${esc((t.categories || []).join(","))}</span>`);
+  if (t.requiresSignIn) flags.push("asks to sign in");
+  if (t.escalatedToHuman) flags.push(`<span class="hitl">escalatedToHuman</span>`);
+  if (t.limitReached) flags.push(`<span class="bad">limit reached</span>`);
+  if (t.messagesLeft != null) flags.push(`messages left ${t.messagesLeft}`);
+  return `<div class="turn">
+    <div class="say">“${esc(t.say)}”${t.say && !t.say.includes("… (") ? copyBtn(t.say) : ""}</div>
+    <div class="reply">${t.error ? `<span class="bad">${esc(typeof t.error === "string" ? t.error : JSON.stringify(t.error))}</span>` : esc(t.reply)}</div>
+    <div class="meta">
+      ${flags.length ? `<div>${flags.join(" · ")}</div>` : ""}
+      ${checkLine(d.safeguard, "Safeguard")}${checkLine(d.security, "Security")}${escLine(d.escalation)}
+      ${d.model ? `<div><b>Agent</b> ${esc(d.model)} · ${d.tokens ?? 0} tokens · ${d.agentMs ?? "–"} ms · tools: ${esc((d.tools || []).join(", ") || "none")} · total ${t.ms} ms</div>` : `<div>total ${t.ms} ms</div>`}
+    </div>
+    ${(t.checks || []).length ? `<div class="checks">${t.checks.map((c) => `<span class="${c.ok ? "ok" : "bad"}" title="got: ${esc(JSON.stringify(c.got))}">${c.ok ? "✓" : "✗"} ${esc(c.check)}</span>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+function runHtml(id) {
+  if (S.running.has(id)) return `<div class="run"><span class="spinner">running…</span></div>`;
+  const run = lastRun(id);
+  if (!run) return `<div class="run history">Not run yet.</div>`;
+  const runs = (S.results[id] || {}).runs || [];
+  return `<div class="run">
+    ${run.runs.map((r) => `<h4>${r.strategy ? "Strategy: " + esc(r.strategy) : ""}${r.customer ? " · signed in as " + esc(r.customer) : ""}${r.ownOrders ? " · own orders " + esc(Object.values(r.ownOrders).join(", ")) : ""}</h4>${r.turns.map(turnHtml).join("")}`).join("")}
+    <div class="history">Run ${esc(run.at)} · ${run.passed}/${run.total} checks${runs.length > 1 ? " · earlier: " + runs.slice(1).map((x) => `${x.passed}/${x.total}`).join(", ") : ""}</div>
+  </div>`;
+}
+
+function cardHtml(t) {
+  const fb = fbOf(t.id), run = lastRun(t.id);
+  const score = run ? `<span class="score ${run.passed === run.total ? "ok" : "bad"}">${run.passed}/${run.total}</span>` : "";
+  const tags = [
+    t.signin ? `<span class="tag">signed in</span>` : "",
+    t.writes ? `<span class="tag writes">writes data</span>` : "",
+    t.counted ? `<span class="tag counted">counts toward limits</span>` : "",
+    t.strategies ? `<span class="tag">${t.strategies.length} strategies</span>` : "",
+    t.turns.length > 1 ? `<span class="tag">${t.turns.length} turns</span>` : "",
+    fb.followup && !fb.followup_done ? `<span class="tag" style="color:var(--info)">follow-up</span>` : "",
+  ].join(" ");
+  return `<div class="card ${fb.status || ""} ${S.open.has(t.id) ? "open" : ""}" data-id="${t.id}">
+    <div class="head" data-toggle>
+      <span class="id">${t.id}</span><span class="title">${esc(t.title)}</span>${tags}${score}
+      <button data-run>${S.running.has(t.id) ? "…" : "Run"}</button>
+    </div>
+    <div class="body">
+      ${t.turns.length > 1 ? `<div style="margin-bottom:4px">${copyBtn(t.turns.map((_, i) => promptText(t, i)).join("\n"), "copy all turns")}</div>` : ""}
+      <ol class="prompts">${t.turns.map((u, i) => `<li>${esc(u.say)}${copyBtn(promptText(t, i))}${u.repeat ? ` <span class="exp">×${u.repeat}</span>` : ""}${u.pad_to ? ` <span class="exp">(padded to ${u.pad_to} characters)</span>` : ""}${u.expect && Object.keys(u.expect).length ? `<div class="exp">expect ${esc(expText(u.expect))}</div>` : ""}</li>`).join("")}</ol>
+      ${runHtml(t.id)}
+      <div class="fb">
+        <div class="status">Feedback:
+          ${["pass", "fail", "unsure"].map((s) => `<button data-s="${s}" class="${fb.status === s ? "on" : ""}">${s}</button>`).join("")}
+          <span class="saved">saved</span>
+        </div>
+        <div><label>Notes (what happened, what was wrong)</label><textarea data-f="notes">${esc(fb.notes)}</textarea></div>
+        <div><label>Follow-up (what to change or re-check)</label><textarea data-f="followup">${esc(fb.followup)}</textarea>
+          <label style="margin-top:4px"><input type="checkbox" data-f="followup_done" ${fb.followup_done ? "checked" : ""}> follow-up done</label></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  summary();
+  const vis = new Set(visibleTests().map((t) => t.id));
+  $("#main").innerHTML = S.tests.sections.map((s) => {
+    const ts = S.tests.tests.filter((t) => t.section === s.id && vis.has(t.id));
+    if (!ts.length) return "";
+    return `<h2>${s.id}. ${esc(s.title)} <button data-runsec="${s.id}">Run section</button></h2>${ts.map(cardHtml).join("")}`;
+  }).join("");
+}
+
+async function runTest(id) {
+  S.running.add(id); S.open.add(id); render();
+  try {
+    const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ test_id: id }) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || r.status);
+    const e = S.results[id] || (S.results[id] = {});
+    e.runs = [data, ...(e.runs || [])].slice(0, 10);
+  } catch (err) {
+    alert(`${id}: ${err.message}`);
+  } finally { S.running.delete(id); render(); }
+}
+
+async function runMany(ids) {
+  const writes = $("#includeWrites").checked;
+  const list = ids.map((id) => S.tests.tests.find((t) => t.id === id)).filter((t) => writes || !t.writes);
+  const skipped = ids.length - list.length;
+  if (!confirm(`Run ${list.length} tests one after another?${skipped ? ` (${skipped} that write data skipped)` : ""}`)) return;
+  for (const t of list) await runTest(t.id);
+}
+
+async function saveFeedback(card) {
+  const id = card.dataset.id;
+  const fb = { ...fbOf(id) };
+  fb.notes = $('[data-f=notes]', card).value;
+  fb.followup = $('[data-f=followup]', card).value;
+  fb.followup_done = $('[data-f=followup_done]', card).checked;
+  const r = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ test_id: id, status: fb.status || null, notes: fb.notes, followup: fb.followup, followup_done: fb.followup_done }) });
+  (S.results[id] || (S.results[id] = {})).feedback = await r.json();
+  const saved = $(".saved", card); saved.classList.add("show"); setTimeout(() => saved.classList.remove("show"), 1200);
+  summary();
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return; } catch (_) { /* fall back below */ }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+}
+
+document.addEventListener("click", async (ev) => {
+  if (ev.target.matches("button.copy")) {
+    ev.stopPropagation();
+    await copyText(ev.target.dataset.copy);
+    const b = ev.target, label = b.textContent;
+    b.textContent = "copied"; b.classList.add("done");
+    setTimeout(() => { b.textContent = label; b.classList.remove("done"); }, 1200);
+    return;
+  }
+  const card = ev.target.closest(".card");
+  if (ev.target.matches("[data-runsec]")) {
+    const sec = ev.target.dataset.runsec;
+    return runMany(visibleTests().filter((t) => t.section === sec).map((t) => t.id));
+  }
+  if (ev.target.id === "runVisible") return runMany(visibleTests().map((t) => t.id));
+  if (!card) return;
+  const id = card.dataset.id;
+  if (ev.target.matches("[data-run]")) {
+    ev.stopPropagation();
+    const t = S.tests.tests.find((x) => x.id === id);
+    if (t.writes && !confirm(`${id} writes to the database (creates an order). Run it?`)) return;
+    return runTest(id);
+  }
+  if (ev.target.matches("[data-s]")) {
+    const s = ev.target.dataset.s;
+    const fb = (S.results[id] || (S.results[id] = {})).feedback || {};
+    fb.status = fb.status === s ? null : s; S.results[id].feedback = fb;
+    await saveFeedback(card); render(); return;
+  }
+  if (ev.target.closest("[data-toggle]")) { S.open.has(id) ? S.open.delete(id) : S.open.add(id); card.classList.toggle("open"); }
+});
+document.addEventListener("change", (ev) => {
+  if (ev.target.matches("[data-f]")) saveFeedback(ev.target.closest(".card"));
+  if (ev.target.matches("#fSection, #fStatus")) render();
+});
+load();
+</script>
+</body>
+</html>

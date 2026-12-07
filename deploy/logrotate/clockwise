@@ -1,0 +1,15 @@
+# Rotation of the backend and frontend service logs (systemd appends to these files).
+# Install on the VM: sudo install -m 644 deploy/logrotate/clockwise /etc/logrotate.d/clockwise
+# copytruncate: systemd keeps the file open, so the file is copied then emptied in place.
+/home/ubuntu/clockwise-agenticai/.runtime/backend.service.log
+/home/ubuntu/clockwise-agenticai/.runtime/frontend.service.log {
+    daily
+    rotate 14
+    maxage 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}

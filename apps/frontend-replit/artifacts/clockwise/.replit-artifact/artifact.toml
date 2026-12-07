@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Clockwise — Luxury Watches"
+version = "1.0.0"
+id = "artifacts/clockwise"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25309
+
+[services.development]
+run = "pnpm --filter @workspace/clockwise run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/clockwise", "run", "build" ]
+publicDir = "artifacts/clockwise/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25309"
+BASE_PATH = "/"

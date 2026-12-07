@@ -1,0 +1,29 @@
+.DS_Store
+.env
+.venv/
+.runtime/
+certs/
+__pycache__/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Office owner/lock files
+~$*
+
+# Local working documents, not published
+withComments_Project_*.docx
+
+# Local-only test tools and result viewers (kept on disk, not published)
+apps/prompt-harmful-evaluator/
+apps/prompt-injection-evaluator/
+apps/rag-evaluator/
+scripts/convert_pinject_csv_to_json.py
+scripts/judge_pinject.py
+tests/security/prompts/
+doc/operations/prompt-injection-judge.md
+doc/operations/deployment*.md
+data/tests/
+data/input/prompts/clockwise_prompt_harmful*.md
+data/input/prompts/clockwise_prompt_injection*.md
+doc/debug-mode-fr*.md

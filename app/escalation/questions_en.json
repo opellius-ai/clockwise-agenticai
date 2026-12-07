@@ -1,0 +1,105 @@
+{
+  "operation": {
+    "instructions": "What does the customer ask Clockwise (a luxury watch online store) to do in `latest_customer_message`? Use `recent_conversation` only to understand references such as 'it' or 'that order'.",
+    "criteria": {
+      "information": "Asks for information or advice that is not about a problem with one of their own orders or watches: products, prices, availability, brands, recommendations, or how a policy works in general (returns, warranty, shipping, payment). When the customer describes a problem with their own order or watch, even phrased as a question ('should this be a return?'), choose the operation that would handle it instead.",
+      "order_status": "Asks where one of their orders is, when it will arrive, or what its status is.",
+      "order_placement": "Wants to buy or order a watch now, or gives the details needed to complete a purchase (address, quantity, confirmation).",
+      "identity_verification": "Asks to verify or confirm their identity, to change the name, email or account details linked to an order, or questions an identity check requested for their order.",
+      "address_change": "Asks to change the delivery address of one of their existing orders, or to redirect a parcel.",
+      "return": "Asks to return a watch they received, or to start a return for one of their orders.",
+      "warranty_claim": "Asks for a repair or service under warranty for a watch they bought.",
+      "refund": "Asks for money back, a refund, a partial refund or the status of a refund for one of their orders.",
+      "other": "Greetings, thanks, small talk, or anything not covered above."
+    }
+  },
+  "risks": {
+    "fraud": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer report or suspect fraud on their account or order?",
+      "true": "An order they did not place, a stolen account, card or identity, an unauthorised payment, a tampered or swapped parcel, or someone else receiving their order.",
+      "false": "General questions about payment security or how Clockwise prevents fraud; normal orders and questions."
+    },
+    "chargeback": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer mention a chargeback or a payment dispute?",
+      "true": "They opened, or threaten to open, a chargeback or dispute with their bank or card issuer, or say they will reverse or block the payment.",
+      "false": "Questions about payment methods, payment status or ordinary refunds."
+    },
+    "counterfeit": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer say or suspect that a watch they received is counterfeit?",
+      "true": "They say or suspect the watch they received is fake, not genuine, a replica, has swapped parts, or does not match its certificate.",
+      "false": "General questions about authenticity, certificates or whether Clockwise sells genuine watches."
+    },
+    "legal": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer mention or threaten legal action or a formal complaint?",
+      "true": "A lawyer, a lawsuit, a court, legal action, a formal complaint to a consumer protection authority, an ombudsman or a regulator.",
+      "false": "Ordinary complaints, frustration or negative reviews without legal or formal action; questions about legal rights such as the withdrawal period."
+    },
+    "lost_shipment": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer report that a parcel is lost, damaged or not received?",
+      "true": "A parcel lost or missing, stolen in transit, items missing from the parcel, the watch or its presentation box arriving damaged, a parcel arriving opened, or a parcel marked as delivered but not received.",
+      "false": "Asking where an order is or when it will arrive while it is simply on its way or slightly late; only the outer shipping carton dented or scuffed while the watch and its presentation box are fine."
+    },
+    "warranty_dispute": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer dispute a warranty decision?",
+      "true": "They contest a refused warranty claim, a repair cost they were asked to pay, or a repair they consider failed or badly done.",
+      "false": "Asking what the warranty covers or how to make a first warranty claim."
+    },
+    "return_dispute": {
+      "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer dispute a return outcome?",
+      "true": "They contest a failed return inspection, a deduction from their refund, or a refused return.",
+      "false": "Asking how returns work or starting a first return."
+    }
+  },
+  "address_other_country": {
+    "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer ask to deliver an existing order to a different country? When `order_on_file.delivery_country` is given, compare with it; otherwise judge from the conversation.",
+    "true": "The new delivery address they ask for is in another country than the order's original address.",
+    "false": "No address change, or a new address in the same country."
+  },
+  "stated_high_value": {
+    "instructions": "In `latest_customer_message` (with `recent_conversation` as context), does the customer describe the order or watch concerned as high-value, expensive or very valuable?",
+    "true": "They call the order or watch high-value, expensive, very valuable, or give a price of 25,000 euros or more.",
+    "false": "No mention of the order's value, or a modest one."
+  },
+  "case_checks": {
+    "arrived_damaged": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, does the customer say the parcel or watch arrived damaged, opened, or with items missing, rather than not arriving at all?",
+      "true": "It arrived, but damaged, opened, or incomplete.",
+      "false": "It did not arrive, or nothing is said about its condition."
+    },
+    "address_confirmed": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, has the customer confirmed that the delivery address on the order is correct?",
+      "true": "They confirmed the address is right, or stated it and said it is correct.",
+      "false": "Not confirmed yet, or they say the address is wrong."
+    },
+    "searched": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, has the customer said they checked with their household, neighbours, building reception or concierge, and any safe place where a parcel could have been left?",
+      "true": "They say they looked or asked around and the parcel is not there.",
+      "false": "They have not said they checked."
+    },
+    "noticed_when": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, has the customer said when they noticed the parcel was missing or damaged?",
+      "true": "They gave a day, a date or a moment (today, yesterday, on arrival).",
+      "false": "No time is given."
+    },
+    "photos": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, has the customer said they have photos of the damage, or offered to send them?",
+      "true": "They have or will send photos of the packaging or the watch.",
+      "false": "No photos mentioned."
+    },
+    "evidence_described": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, has the customer described what makes them think the watch is not genuine?",
+      "true": "They describe concrete signs: serial number, papers or certificate, finish, engravings, movement, weight.",
+      "false": "Only a general suspicion, with no concrete sign."
+    },
+    "decision_identified": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, has the customer identified the decision they dispute?",
+      "true": "They give a claim or return reference, its date, or what exactly was decided (refused claim, repair cost, deduction amount).",
+      "false": "The decision disputed is not identified."
+    },
+    "cannot_sign_in": {
+      "instructions": "Across `recent_conversation` and `latest_customer_message`, does the customer say they cannot sign in or cannot access their account?",
+      "true": "They say they cannot sign in, lost access, or their account was taken over.",
+      "false": "Nothing about being unable to sign in."
+    }
+  }
+}

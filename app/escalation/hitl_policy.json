@@ -1,0 +1,141 @@
+{
+  "_comment": "Human-in-the-loop policy for the concierge (decided 2026-11-26). Value bands are scaled to the Clockwise catalogue (EUR 2,925 to 145,000, median about 25,000). The matrix has two columns split at matrix_split_eur. Cells: autonomous | conditional | hitl | if_eligible (autonomous; the agent applies the return policy) | by_band (order placement: enforced by Place Order).",
+  "bands": [
+    {
+      "name": "Standard",
+      "from_eur": 0
+    },
+    {
+      "name": "Moderate",
+      "from_eur": 10000
+    },
+    {
+      "name": "High",
+      "from_eur": 25000
+    },
+    {
+      "name": "Very high",
+      "from_eur": 50000
+    },
+    {
+      "name": "Critical",
+      "from_eur": 100000
+    }
+  ],
+  "matrix_split_eur": 25000,
+  "matrix": {
+    "information": [
+      "autonomous",
+      "autonomous"
+    ],
+    "order_status": [
+      "autonomous",
+      "autonomous"
+    ],
+    "other": [
+      "autonomous",
+      "autonomous"
+    ],
+    "order_placement": [
+      "by_band",
+      "by_band"
+    ],
+    "identity_verification": [
+      "conditional",
+      "conditional"
+    ],
+    "address_change": [
+      "conditional",
+      "hitl"
+    ],
+    "return": [
+      "if_eligible",
+      "hitl"
+    ],
+    "warranty_claim": [
+      "conditional",
+      "hitl"
+    ],
+    "refund": [
+      "conditional",
+      "hitl"
+    ]
+  },
+  "place_order": {
+    "_comment": "Orders placed by the agent: from approval_from_eur the order is created as pending (not paid, not dispatched) until a specialist approves it; from specialist_from_eur the agent does not place it.",
+    "approval_from_eur": 50000,
+    "specialist_from_eur": 100000
+  },
+  "risks_always_hitl": [
+    "fraud",
+    "chargeback",
+    "counterfeit",
+    "legal",
+    "lost_shipment",
+    "warranty_dispute",
+    "return_dispute"
+  ],
+  "thresholds": {
+    "_comment": "Starting values, to calibrate. A risk at or above escalate sends the request to a person. In hybrid mode the LLM decides a risk between clear and escalate, and the operation when the top choice is below operation_confident. Without the LLM (decision strategy), a risk at or above report is a weak signal that turns a conditional cell into hitl.",
+    "escalate": 0.85,
+    "report": 0.5,
+    "clear": 0.15,
+    "operation_confident": 0.6,
+    "address_other_country": 0.5,
+    "stated_high_value": 0.5
+  },
+  "cases": {
+    "_comment": "Risk cases decided 2026-11-26. 'immediate' go to a specialist at once (time-critical, or a payment provider or the law is involved; fraud does not require sign-in, the account may be compromised). 'verify_first' open a case that the agent verifies across turns (shipping policy 11 and 17): the specialist takes over when every checklist item is done, or 'unverified' after verify_max_turns follow-up turns or when the customer says they cannot sign in. lost_shipment: an order still in transit is not lost (the case closes), one returned to sender goes to a specialist.",
+    "immediate": [
+      "fraud",
+      "chargeback",
+      "legal"
+    ],
+    "verify_first": {
+      "lost_shipment": {
+        "not_received": [
+          "signed_in",
+          "own_order",
+          "status_delivered",
+          "address_confirmed",
+          "searched",
+          "noticed_when"
+        ],
+        "damaged": [
+          "signed_in",
+          "own_order",
+          "status_delivered",
+          "photos"
+        ]
+      },
+      "counterfeit": [
+        "signed_in",
+        "own_order",
+        "status_delivered",
+        "evidence_described"
+      ],
+      "return_dispute": [
+        "signed_in",
+        "own_order",
+        "decision_identified"
+      ],
+      "warranty_dispute": [
+        "signed_in",
+        "own_order",
+        "decision_identified"
+      ]
+    },
+    "not_lost_statuses": [
+      "not_shipped",
+      "label_created",
+      "in_transit",
+      "out_for_delivery",
+      "delayed"
+    ],
+    "specialist_statuses": [
+      "returned_to_sender"
+    ],
+    "verify_max_turns": 3,
+    "check_threshold": 0.5
+  }
+}

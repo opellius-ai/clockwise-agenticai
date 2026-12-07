@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockwise — Private Access</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: #211d16;
+    --foreground: #f2ede1;
+    --muted: #a89f8f;
+    --primary: #c3a668;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+  .wordmark {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin: 0 0 40px;
+    color: var(--foreground);
+  }
+  h1 {
+    font-weight: 400;
+    font-style: italic;
+    font-size: 28px;
+    margin: 0 0 12px;
+  }
+  p.subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.6;
+    margin: 0 0 36px;
+  }
+  form { display: flex; flex-direction: column; gap: 20px; }
+  input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    padding: 10px 0;
+    text-align: center;
+    outline: none;
+    letter-spacing: 0.05em;
+  }
+  input:focus { border-bottom-color: var(--primary); }
+  input::placeholder { color: var(--muted); font-style: italic; }
+  button {
+    background: var(--primary);
+    color: #211d16;
+    border: none;
+    padding: 14px;
+    font-family: sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  button:hover { opacity: 0.9; }
+  .error {
+    color: #d98f8f;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    margin: -8px 0 0;
+    display: none;
+  }
+  .error.show { display: block; }
+  .toggle {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 28px;
+  }
+  .toggle:hover { color: var(--foreground); }
+  .public-link {
+    display: inline-block;
+    color: var(--primary);
+    font-family: sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    margin-top: 22px;
+  }
+  .public-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #request-panel { display: none; margin-top: 28px; text-align: left; }
+  #request-panel.show { display: block; }
+  #request-panel p.hint {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.5;
+    margin: 0 0 20px;
+    text-align: center;
+  }
+  .success {
+    color: var(--primary);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    display: none;
+  }
+  .success.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p class="wordmark">Clockwise</p>
+    <h1>Private Access</h1>
+    <p class="subtitle">This preview is by invitation only.<br>Enter your access key to continue.</p>
+    <form id="gate-form">
+      <input id="key" type="text" placeholder="Access key" autocomplete="off" autofocus>
+      <p class="error" id="gate-error">Invalid or expired key. Please try again.</p>
+      <button type="submit">Enter</button>
+    </form>
+
+    <button type="button" class="toggle" id="request-toggle">Don't have an access key? Request one</button>
+    <br>
+    <a class="public-link" href="/showcase">View the public showcase</a>
+
+    <div id="request-panel">
+      <p class="hint">Tell us who you are and we'll email you a key once it's approved.</p>
+      <form id="request-form">
+        <input id="req-name" type="text" placeholder="Name (optional)" autocomplete="name">
+        <input id="req-email" type="email" placeholder="Email address" autocomplete="email" required>
+        <p class="error" id="request-error">Something went wrong. Please try again.</p>
+        <button type="submit">Request Access</button>
+      </form>
+      <p class="success" id="request-success">Request sent — you'll receive an email once it's approved.</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("access_key")) {
+        document.getElementById("gate-error").classList.add("show");
+      }
+      document.getElementById("gate-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var key = document.getElementById("key").value.trim();
+        if (!key) return;
+        // Redeem the key against the page the visitor actually asked for
+        // (nginx served this gate in place of it, keeping the URL), so they
+        // land there — e.g. /system/access-keys — instead of the homepage.
+        // The access check runs on every gated path and sets the cookie
+        // regardless of which one. /showcase is the exception: it's public,
+        // bypasses the check, and so can't set the cookie — fall back to "/"
+        // for it and for a bare gate hit.
+        var dest = window.location.pathname || "/";
+        if (dest === "/showcase" || dest === "/showcase/") dest = "/";
+        window.location.href = dest + "?access_key=" + encodeURIComponent(key);
+      });
+
+      var toggle = document.getElementById("request-toggle");
+      var panel = document.getElementById("request-panel");
+      toggle.addEventListener("click", function () {
+        panel.classList.toggle("show");
+        toggle.style.display = panel.classList.contains("show") ? "none" : "";
+      });
+
+      var requestForm = document.getElementById("request-form");
+      var requestError = document.getElementById("request-error");
+      var requestSuccess = document.getElementById("request-success");
+      requestForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        requestError.classList.remove("show");
+        var name = document.getElementById("req-name").value.trim();
+        var email = document.getElementById("req-email").value.trim();
+        if (!email) return;
+
+        var submitBtn = requestForm.querySelector("button");
+        submitBtn.disabled = true;
+
+        fetch("/api/access/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name || null, email: email }),
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("request failed");
+            requestForm.style.display = "none";
+            requestSuccess.classList.add("show");
+          })
+          .catch(function () {
+            requestError.classList.add("show");
+            submitBtn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

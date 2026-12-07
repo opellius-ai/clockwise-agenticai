@@ -1,0 +1,38 @@
+# Core backend API
+fastapi
+PyJWT>=2.0.0
+uvicorn[standard]
+pydantic>=2.0.0
+python-dotenv
+requests
+
+# PostgreSQL
+psycopg[binary]>=3.0.0
+
+# LLM and agent orchestration
+anthropic
+openai>=2.0.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-ollama
+langchain-anthropic>=0.3.0
+langchain-openai>=0.3.0
+langchain-mistralai>=0.2.0
+langchain-pinecone
+langchain-text-splitters>=0.3.0
+crewai
+
+# Vector stores
+pinecone>=5.0.0
+
+# Redis memory
+upstash-redis
+
+# MCP
+fastmcp>=2.0.0
+pygments
+
+# Observability and evaluation
+langsmith
+
+bcrypt

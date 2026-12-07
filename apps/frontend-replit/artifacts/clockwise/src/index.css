@@ -1,0 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-display: var(--font-display);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Base Light Mode - We'll make it dark by default because the vibe is dark */
+:root {
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+
+  /* Warm Charcoal Luxury Palette — dark mahogany atelier, not pitch black.
+     Text lightened / background deepened for stronger contrast: muted body
+     copy was ~5:1 on the background and dropped below AA with opacity
+     modifiers; it now clears AAA. */
+  --background: 35 10% 11%; /* warm dark charcoal */
+  --foreground: 40 24% 95%; /* warm ivory */
+
+  --border: 35 10% 28%;
+  --input: 35 10% 28%;
+  --ring: 43 45% 62%; /* antique gold */
+
+  --card: 35 10% 16%; /* lighter than background */
+  --card-foreground: 40 24% 95%;
+  --card-border: 35 10% 28%;
+
+  --popover: 35 10% 16%;
+  --popover-foreground: 40 24% 95%;
+  --popover-border: 35 10% 28%;
+
+  --primary: 43 46% 62%; /* antique gold */
+  --primary-foreground: 35 12% 8%;
+
+  --secondary: 35 10% 18%;
+  --secondary-foreground: 40 20% 92%;
+
+  --muted: 35 10% 18%;
+  --muted-foreground: 35 12% 70%;
+
+  --accent: 43 35% 27%;
+  --accent-foreground: 43 48% 84%;
+  
+  --destructive: 0 55% 35%;
+  --destructive-foreground: 0 0% 95%;
+
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-serif: 'Cormorant Garamond', serif;
+  --font-display: 'Cinzel', serif;
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  
+  --radius: 0; /* Sharp corners for luxury */
+}
+
+.dark {
+  --background: 35 10% 11%;
+  --foreground: 40 24% 95%;
+  --border: 35 10% 28%;
+  --input: 35 10% 28%;
+  --ring: 43 45% 62%;
+  --card: 35 10% 16%;
+  --card-foreground: 40 24% 95%;
+  --card-border: 35 10% 28%;
+  --popover: 35 10% 16%;
+  --popover-foreground: 40 24% 95%;
+  --popover-border: 35 10% 28%;
+  --primary: 43 46% 62%;
+  --primary-foreground: 35 12% 8%;
+  --secondary: 35 10% 18%;
+  --secondary-foreground: 40 20% 92%;
+  --muted: 35 10% 18%;
+  --muted-foreground: 35 12% 70%;
+  --accent: 43 35% 27%;
+  --accent-foreground: 43 48% 84%;
+  --destructive: 0 55% 35%;
+  --destructive-foreground: 0 0% 95%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply overflow-x-hidden;
+  }
+
+  /* Slightly larger reading size site-wide (17px base). Everything is rem-based,
+     so text and spacing scale together and proportions are preserved. */
+  html {
+    font-size: 112.5%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply font-serif antialiased bg-background text-foreground;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-normal;
+  }
+}

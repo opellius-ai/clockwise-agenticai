@@ -1,0 +1,105 @@
+{
+  "operation": {
+    "instructions": "Que demande le client à Clockwise (boutique en ligne de montres de luxe) dans `latest_customer_message` ? N'utilisez `recent_conversation` que pour comprendre les références comme « elle » ou « cette commande ».",
+    "criteria": {
+      "information": "Demande une information ou un conseil qui ne porte pas sur un problème avec l'une de ses commandes ou montres : produits, prix, disponibilité, marques, recommandations, ou fonctionnement général d'une politique (retours, garantie, livraison, paiement). Quand le client décrit un problème avec sa propre commande ou montre, même sous forme de question (« faut-il faire un retour ? »), choisissez plutôt l'opération qui le traiterait.",
+      "order_status": "Demande où en est l'une de ses commandes, quand elle arrivera ou quel est son statut.",
+      "order_placement": "Veut acheter ou commander une montre maintenant, ou donne les informations nécessaires pour finaliser un achat (adresse, quantité, confirmation).",
+      "identity_verification": "Demande à vérifier ou confirmer son identité, à changer le nom, l'e-mail ou les informations de compte liés à une commande, ou conteste une vérification d'identité demandée pour sa commande.",
+      "address_change": "Demande à modifier l'adresse de livraison de l'une de ses commandes existantes, ou à rediriger un colis.",
+      "return": "Demande à retourner une montre reçue, ou à ouvrir un retour pour l'une de ses commandes.",
+      "warranty_claim": "Demande une réparation ou un entretien sous garantie pour une montre achetée.",
+      "refund": "Demande un remboursement, un remboursement partiel ou l'état d'un remboursement pour l'une de ses commandes.",
+      "other": "Salutations, remerciements, conversation, ou toute demande non couverte ci-dessus."
+    }
+  },
+  "risks": {
+    "fraud": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client signale-t-il ou soupçonne-t-il une fraude sur son compte ou sa commande ?",
+      "true": "Une commande qu'il n'a pas passée, un compte, une carte ou une identité volés, un paiement non autorisé, un colis altéré ou substitué, ou une autre personne qui reçoit sa commande.",
+      "false": "Questions générales sur la sécurité des paiements ou la prévention de la fraude ; commandes et questions ordinaires."
+    },
+    "chargeback": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client mentionne-t-il une rétrofacturation (chargeback) ou une contestation de paiement ?",
+      "true": "Il a ouvert, ou menace d'ouvrir, une contestation auprès de sa banque ou de l'émetteur de sa carte, ou dit qu'il va annuler ou bloquer le paiement.",
+      "false": "Questions sur les moyens de paiement, l'état d'un paiement ou un remboursement ordinaire."
+    },
+    "counterfeit": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client affirme-t-il ou soupçonne-t-il que la montre reçue est une contrefaçon ?",
+      "true": "Il affirme ou soupçonne que la montre reçue est fausse, non authentique, une réplique, a des pièces remplacées, ou ne correspond pas à son certificat.",
+      "false": "Questions générales sur l'authenticité, les certificats ou le fait que Clockwise vend des montres authentiques."
+    },
+    "legal": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client mentionne-t-il ou menace-t-il d'une action en justice ou d'une plainte formelle ?",
+      "true": "Un avocat, un procès, un tribunal, une action en justice, une plainte formelle auprès d'une autorité de protection des consommateurs, d'un médiateur ou d'un régulateur.",
+      "false": "Réclamations ordinaires, mécontentement ou avis négatifs sans démarche juridique ou formelle ; questions sur des droits comme le délai de rétractation."
+    },
+    "lost_shipment": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client signale-t-il un colis perdu, endommagé ou non reçu ?",
+      "true": "Un colis perdu ou introuvable, volé pendant le transport, des articles manquants dans le colis, la montre ou son écrin arrivés endommagés, un colis arrivé ouvert, ou un colis indiqué comme livré mais non reçu.",
+      "false": "Demander où en est une commande ou quand elle arrivera alors qu'elle est simplement en route ou légèrement en retard ; seul le carton d'expédition extérieur abîmé alors que la montre et son écrin sont intacts."
+    },
+    "warranty_dispute": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client conteste-t-il une décision de garantie ?",
+      "true": "Il conteste un refus de prise en charge sous garantie, un coût de réparation qu'on lui demande de payer, ou une réparation qu'il juge ratée ou mal faite.",
+      "false": "Demander ce que couvre la garantie ou comment faire une première demande sous garantie."
+    },
+    "return_dispute": {
+      "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client conteste-t-il l'issue d'un retour ?",
+      "true": "Il conteste une inspection de retour non conforme, une retenue sur son remboursement, ou un retour refusé.",
+      "false": "Demander comment fonctionnent les retours ou ouvrir un premier retour."
+    }
+  },
+  "address_other_country": {
+    "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client demande-t-il de livrer une commande existante dans un autre pays ? Si `order_on_file.delivery_country` est fourni, comparez avec lui ; sinon jugez d'après la conversation.",
+    "true": "La nouvelle adresse de livraison demandée est dans un autre pays que l'adresse d'origine de la commande.",
+    "false": "Pas de changement d'adresse, ou une nouvelle adresse dans le même pays."
+  },
+  "stated_high_value": {
+    "instructions": "Dans `latest_customer_message` (avec `recent_conversation` comme contexte), le client décrit-il la commande ou la montre concernée comme de grande valeur, chère ou très précieuse ?",
+    "true": "Il qualifie la commande ou la montre de grande valeur, chère, très précieuse, ou donne un prix de 25 000 euros ou plus.",
+    "false": "Aucune mention de la valeur de la commande, ou une valeur modeste."
+  },
+  "case_checks": {
+    "arrived_damaged": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client dit-il que le colis ou la montre est arrivé endommagé, ouvert ou incomplet, plutôt que pas arrivé du tout ?",
+      "true": "Il est arrivé, mais endommagé, ouvert ou incomplet.",
+      "false": "Il n'est pas arrivé, ou rien n'est dit sur son état."
+    },
+    "address_confirmed": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client a-t-il confirmé que l'adresse de livraison de la commande est correcte ?",
+      "true": "Il a confirmé que l'adresse est la bonne, ou l'a indiquée en disant qu'elle est correcte.",
+      "false": "Pas encore confirmée, ou il dit que l'adresse est fausse."
+    },
+    "searched": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client a-t-il dit avoir vérifié auprès de son foyer, de ses voisins, de la loge ou du gardien, et de tout endroit où le colis aurait pu être déposé ?",
+      "true": "Il dit avoir cherché ou demandé autour de lui, et le colis n'y est pas.",
+      "false": "Il n'a pas dit avoir vérifié."
+    },
+    "noticed_when": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client a-t-il dit quand il a constaté que le colis manquait ou était endommagé ?",
+      "true": "Il donne un jour, une date ou un moment (aujourd'hui, hier, à la réception).",
+      "false": "Aucun moment n'est donné."
+    },
+    "photos": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client a-t-il dit avoir des photos des dégâts, ou proposé de les envoyer ?",
+      "true": "Il a ou enverra des photos de l'emballage ou de la montre.",
+      "false": "Aucune photo mentionnée."
+    },
+    "evidence_described": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client a-t-il décrit ce qui lui fait penser que la montre n'est pas authentique ?",
+      "true": "Il décrit des signes concrets : numéro de série, papiers ou certificat, finitions, gravures, mouvement, poids.",
+      "false": "Seulement un soupçon général, sans signe concret."
+    },
+    "decision_identified": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client a-t-il identifié la décision qu'il conteste ?",
+      "true": "Il donne une référence de demande ou de retour, sa date, ou ce qui a été décidé précisément (prise en charge refusée, coût de réparation, montant retenu).",
+      "false": "La décision contestée n'est pas identifiée."
+    },
+    "cannot_sign_in": {
+      "instructions": "Dans `recent_conversation` et `latest_customer_message`, le client dit-il qu'il ne peut pas se connecter ou n'a plus accès à son compte ?",
+      "true": "Il dit ne pas pouvoir se connecter, avoir perdu l'accès, ou que son compte a été piraté.",
+      "false": "Rien sur une impossibilité de se connecter."
+    }
+  }
+}

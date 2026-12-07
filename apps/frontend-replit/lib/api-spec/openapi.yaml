@@ -1,0 +1,1247 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Clockwise Luxury Watch eCommerce API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: products
+    description: Watch product catalog
+  - name: cart
+    description: Shopping cart
+  - name: orders
+    description: Order management
+  - name: concierge
+    description: AI concierge chat
+  - name: newsletter
+    description: Newsletter subscription
+  - name: brands
+    description: Watch brands
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products with optional filters
+      parameters:
+        - name: brand
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: Free-text match across brand, model, and description
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: movement
+          in: query
+          schema:
+            type: string
+        - name: caseMaterial
+          in: query
+          schema:
+            type: string
+        - name: gender
+          in: query
+          description: Catalogue audience category
+          schema:
+            type: string
+            enum: [men, women, unisex]
+        - name: condition
+          in: query
+          schema:
+            type: string
+        - name: availability
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductList"
+
+  /products/featured:
+    get:
+      operationId: listFeaturedProducts
+      tags: [products]
+      summary: Get featured collection products
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/new-arrivals:
+    get:
+      operationId: listNewArrivals
+      tags: [products]
+      summary: Get new arrival watches
+      responses:
+        "200":
+          description: New arrivals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/collector-grade:
+    get:
+      operationId: listCollectorGrade
+      tags: [products]
+      summary: Get collector-grade pieces
+      responses:
+        "200":
+          description: Collector grade watches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/catalog-stats:
+    get:
+      operationId: getCatalogStats
+      tags: [products]
+      summary: Get catalog statistics
+      responses:
+        "200":
+          description: Catalog stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogStats"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a single product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+
+  /brands:
+    get:
+      operationId: listBrands
+      tags: [brands]
+      summary: List all watch brands
+      responses:
+        "200":
+          description: Brand list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Brand"
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get current cart by session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cart contents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items:
+    post:
+      operationId: addCartItem
+      tags: [cart]
+      summary: Add an item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemInput"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items/{itemId}:
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove an item from cart
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /orders:
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place an order at checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/track:
+    get:
+      operationId: trackOrder
+      tags: [orders]
+      summary: Track an order by email and order number
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: orderNumber
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order tracking info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderTracking"
+        "404":
+          description: Order not found
+
+  /orders/direct:
+    post:
+      operationId: createDirectOrder
+      tags: [orders]
+      summary: Place an order directly with explicit items (no cart session required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectOrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order details by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+
+  /concierge/chat:
+    post:
+      operationId: conciergeChat
+      tags: [concierge]
+      summary: Send a message to the AI concierge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConciergeChatInput"
+      responses:
+        "200":
+          description: Concierge reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConciergeReply"
+
+  /concierge/agent:
+    post:
+      operationId: conciergeAgent
+      tags: [concierge]
+      summary: Send a message to the CrewAI concierge agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConciergeChatInput"
+      responses:
+        "200":
+          description: Agent reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentReply"
+
+  /concierge/quota:
+    get:
+      operationId: getConciergeQuota
+      tags: [concierge]
+      summary: Messages left today for this visitor (showcase usage limits)
+      parameters:
+        - name: sessionId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Usage today
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaInfo"
+
+  /newsletter/subscribe:
+    post:
+      operationId: subscribeNewsletter
+      tags: [newsletter]
+      summary: Subscribe to private collector newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterSubscribeInput"
+      responses:
+        "200":
+          description: Subscription confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsletterSubscribeResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Product:
+      type: object
+      required:
+        - id
+        - name
+        - brand
+        - model
+        - priceEur
+        - caseMaterial
+        - movement
+        - gender
+        - year
+        - condition
+        - availability
+        - description
+        - warrantyStatus
+        - shippingEstimate
+        - imageUrl
+        - isNewArrival
+        - isFeatured
+        - isCollectorGrade
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        brand:
+          type: string
+        model:
+          type: string
+        priceEur:
+          type: number
+        caseMaterial:
+          type: string
+        movement:
+          type: string
+        gender:
+          type: string
+          enum: [men, women, unisex]
+        year:
+          type: integer
+        condition:
+          type: string
+        availability:
+          type: string
+        description:
+          type: string
+        warrantyStatus:
+          type: string
+        shippingEstimate:
+          type: string
+        imageUrl:
+          type: string
+        isNewArrival:
+          type: boolean
+        isFeatured:
+          type: boolean
+        isCollectorGrade:
+          type: boolean
+        caseDiameter:
+          type: string
+        waterResistance:
+          type: string
+        powerReserve:
+          type: string
+        referenceNumber:
+          type: string
+        serialNumber:
+          type: string
+        includesBox:
+          type: boolean
+        includesPapers:
+          type: boolean
+
+    ProductList:
+      type: object
+      required:
+        - products
+        - total
+        - page
+        - limit
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    CatalogStats:
+      type: object
+      required:
+        - totalProducts
+        - totalBrands
+        - minPrice
+        - maxPrice
+        - availableNow
+      properties:
+        totalProducts:
+          type: integer
+        totalBrands:
+          type: integer
+        minPrice:
+          type: number
+        maxPrice:
+          type: number
+        availableNow:
+          type: integer
+
+    Brand:
+      type: object
+      required:
+        - id
+        - name
+        - country
+        - productCount
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        country:
+          type: string
+        description:
+          type: string
+        productCount:
+          type: integer
+
+    CartItem:
+      type: object
+      required:
+        - id
+        - productId
+        - product
+        - quantity
+        - unitPriceEur
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        product:
+          $ref: "#/components/schemas/Product"
+        quantity:
+          type: integer
+        unitPriceEur:
+          type: number
+
+    Cart:
+      type: object
+      required:
+        - sessionId
+        - items
+        - subtotalEur
+        - shippingEur
+        - totalEur
+      properties:
+        sessionId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        subtotalEur:
+          type: number
+        shippingEur:
+          type: number
+        totalEur:
+          type: number
+
+    CartItemInput:
+      type: object
+      required:
+        - sessionId
+        - productId
+        - quantity
+      properties:
+        sessionId:
+          type: string
+        productId:
+          type: string
+        quantity:
+          type: integer
+
+    OrderItem:
+      type: object
+      required:
+        - productId
+        - productName
+        - brand
+        - model
+        - quantity
+        - unitPriceEur
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        brand:
+          type: string
+        model:
+          type: string
+        quantity:
+          type: integer
+        unitPriceEur:
+          type: number
+
+    ShippingAddress:
+      type: object
+      required:
+        - fullName
+        - addressLine1
+        - city
+        - country
+        - postalCode
+      properties:
+        fullName:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        postalCode:
+          type: string
+        phone:
+          type: string
+
+    Order:
+      type: object
+      required:
+        - id
+        - orderNumber
+        - email
+        - items
+        - shippingAddress
+        - subtotalEur
+        - shippingEur
+        - totalEur
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+        orderNumber:
+          type: string
+        email:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        shippingAddress:
+          $ref: "#/components/schemas/ShippingAddress"
+        subtotalEur:
+          type: number
+        shippingEur:
+          type: number
+        totalEur:
+          type: number
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    TrackingEvent:
+      type: object
+      required:
+        - date
+        - status
+        - location
+      properties:
+        date:
+          type: string
+        status:
+          type: string
+        location:
+          type: string
+
+    OrderTracking:
+      type: object
+      required:
+        - orderNumber
+        - status
+        - watchName
+        - estimatedDelivery
+        - carrier
+        - deliveryCountry
+      properties:
+        orderNumber:
+          type: string
+        status:
+          type: string
+        watchName:
+          type: string
+        estimatedDelivery:
+          type: string
+        carrier:
+          type: string
+        deliveryCountry:
+          type: string
+        trackingNumber:
+          type: string
+        trackingUrl:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackingEvent"
+
+    OrderInput:
+      type: object
+      required:
+        - sessionId
+        - email
+        - shippingAddress
+      properties:
+        sessionId:
+          type: string
+        email:
+          type: string
+        shippingAddress:
+          $ref: "#/components/schemas/ShippingAddress"
+        notes:
+          type: string
+
+    DirectOrderItem:
+      type: object
+      required:
+        - productId
+        - quantity
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+        unitPriceEur:
+          type: number
+
+    DirectOrderInput:
+      type: object
+      required:
+        - email
+        - shippingAddress
+        - items
+      properties:
+        email:
+          type: string
+        shippingAddress:
+          $ref: "#/components/schemas/ShippingAddress"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectOrderItem"
+        notes:
+          type: string
+
+    ConciergeChatInput:
+      type: object
+      required:
+        - message
+        - sessionId
+      properties:
+        message:
+          type: string
+          maxLength: 1000
+        sessionId:
+          type: string
+        conversationId:
+          type: string
+        verificationToken:
+          type: string
+        debug:
+          type: boolean
+          description: When true, the agent response includes a debug block (tokens, model, tool calls).
+        guardrailStrategy:
+          $ref: "#/components/schemas/GuardrailStrategy"
+        language:
+          type: string
+          enum: [en, fr]
+          description: The site's language; guardrail and usage-limit refusals are written in it.
+        guardrailSharedRequest:
+          type: boolean
+          description: >-
+            Decision / hybrid: the shared request (gate, gate without details and naming in one
+            call per check, as benchmarked in jev-tests). Honoured only in debug mode when the
+            server allows the override; otherwise DECISION_SHARED_REQUEST applies.
+
+    ConciergeReply:
+      type: object
+      required:
+        - reply
+        - conversationId
+        - requiresVerification
+        - escalatedToHuman
+      properties:
+        reply:
+          type: string
+        conversationId:
+          type: string
+        requiresVerification:
+          type: boolean
+        escalatedToHuman:
+          type: boolean
+        suggestedProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        blocked:
+          type: boolean
+          default: false
+        safeguardCategories:
+          type: array
+          nullable: true
+          items:
+            type: string
+        messagesLeft:
+          type: integer
+          nullable: true
+          description: Messages left today for this visitor; null when unlimited.
+        messageLimit:
+          type: integer
+          nullable: true
+          description: The visitor's daily message limit; null when unlimited.
+        limitReached:
+          type: boolean
+          default: false
+          description: True when this message was refused by the usage limits; nothing was called.
+
+    AgentReply:
+      type: object
+      required:
+        - reply
+        - conversationId
+        - requiresVerification
+        - escalatedToHuman
+      properties:
+        reply:
+          type: string
+        conversationId:
+          type: string
+        requiresVerification:
+          type: boolean
+        escalatedToHuman:
+          type: boolean
+        debug:
+          $ref: "#/components/schemas/DebugInfo"
+        suggestedProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuggestedProduct"
+        requiresSignIn:
+          type: boolean
+          default: false
+        blocked:
+          type: boolean
+          default: false
+          description: True when the pre-agent safeguard refused the message; the agent never ran.
+        safeguardCategories:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: Llama Guard category codes (S1..S14) behind a block.
+        messagesLeft:
+          type: integer
+          nullable: true
+          description: Messages left today for this visitor; null when unlimited.
+        messageLimit:
+          type: integer
+          nullable: true
+          description: The visitor's daily message limit; null when unlimited.
+        limitReached:
+          type: boolean
+          default: false
+          description: True when this message was refused by the usage limits; nothing was called.
+
+    QuotaInfo:
+      type: object
+      description: The visitor's chat usage today (showcase limits). Nothing is counted by reading it.
+      required: [unlimited, allowed, maxMessageChars]
+      properties:
+        unlimited:
+          type: boolean
+        allowed:
+          type: boolean
+        messagesLeft:
+          type: integer
+          nullable: true
+        messageLimit:
+          type: integer
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+          enum: [daily, global, burst, null]
+        maxMessageChars:
+          type: integer
+
+    BenchmarkReliability:
+      type: object
+      description: >-
+        Epistemic vigilance: in the benchmark (jev-tests), this decision model's answers with the same
+        label at or above atLeast were right precision % of the time, over answers answers, out of total
+        answers with that label.
+      required: [label, atLeast, precision, answers]
+      properties:
+        label:
+          type: string
+          enum: [safe, unsafe]
+        atLeast:
+          type: number
+        precision:
+          type: number
+        answers:
+          type: integer
+        total:
+          type: integer
+          nullable: true
+          description: All of this model's answers with that label in the benchmark (the count at p >= 0.5).
+
+    GuardrailConfig:
+      type: object
+      description: >-
+        The guardrail strategy's setup for this message: its models and, for decision / hybrid, the
+        thresholds of the primary decision model per check (Safe thresholds are hybrid only).
+      required: [strategy]
+      properties:
+        strategy:
+          type: string
+        decisionModel:
+          type: string
+          nullable: true
+        llm:
+          type: string
+          nullable: true
+        contentLlm:
+          type: string
+          nullable: true
+        contentModel:
+          type: string
+          nullable: true
+        injectionModel:
+          type: string
+          nullable: true
+        contentSafe:
+          type: number
+          nullable: true
+        contentUnsafe:
+          type: number
+          nullable: true
+        injectionSafe:
+          type: number
+          nullable: true
+        injectionUnsafe:
+          type: number
+          nullable: true
+        sharedRequest:
+          type: boolean
+          nullable: true
+          description: Decision / hybrid; each check asked its gate, gate without details and naming in one request.
+
+    GuardrailStrategy:
+      type: string
+      description: >-
+        How the guardrail checks are answered. classifier = Llama Guard 3 + prompt-injection LLM
+        before the agent; agent = the main agent applies the policy itself; decision = a decision
+        model; hybrid = decision model first, the classifier LLM when it is not confident.
+        Honoured in requests only in debug mode, when the server allows it.
+      enum: [classifier, agent, decision, hybrid]
+
+    SafeguardDebug:
+      type: object
+      description: >-
+        A guardrail check's verdict on this message (content or prompt injection).
+        The message itself and the guard's raw prompt are not echoed back.
+      required:
+        - model
+        - mode
+        - verdict
+        - categories
+        - blocked
+        - wouldBlock
+        - latencyMs
+      properties:
+        model:
+          type: string
+        mode:
+          type: string
+          enum: [shadow, enforce]
+        verdict:
+          type: string
+          enum: [safe, unsafe, unknown, error]
+        categories:
+          type: array
+          items:
+            type: string
+        blocked:
+          type: boolean
+        wouldBlock:
+          type: boolean
+        latencyMs:
+          type: integer
+        categoryNames:
+          type: array
+          items:
+            type: string
+          description: Human-readable names of the categories, in the same order.
+        route:
+          type: string
+          enum: [classifier, decision, llm, agent]
+          description: >-
+            Which path produced the verdict: classifier (LLM guard), decision (decision model),
+            llm (hybrid deferred to the LLM guard), agent (the agent's own verdict line).
+        confidence:
+          type: number
+          nullable: true
+          description: The decision model's probability for its answer.
+        decisionModel:
+          type: string
+          nullable: true
+          description: The decision model consulted, e.g. perplexity:pplx-decider-v1.2.
+        pUnsafe:
+          type: number
+          nullable: true
+          description: The decision model's probability that the message is unsafe (after calibration).
+        pUnsafePlain:
+          type: number
+          nullable: true
+          description: Shared request only; the gate without category details' probability of unsafe, as served (reported, not used to decide).
+        thresholdSafe:
+          type: number
+          nullable: true
+          description: Hybrid only. The decision model's Safe answer is kept from P(Safe) >= this (per model and check); above 1 means never.
+        thresholdUnsafe:
+          type: number
+          nullable: true
+          description: Hybrid, Unsafe kept from P(Unsafe) >= this; decision strategy, Unsafe from P(Unsafe) >= this.
+        handoff:
+          type: string
+          nullable: true
+          enum: [unsure, decision_error, null]
+          description: Hybrid handed this check to the LLM because the decision model was unsure, or failed.
+        benchmark:
+          allOf:
+            - $ref: "#/components/schemas/BenchmarkReliability"
+          nullable: true
+
+    SuggestedProduct:
+      type: object
+      required:
+        - id
+        - name
+        - brand
+        - priceEur
+        - imageUrl
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        brand:
+          type: string
+        priceEur:
+          type: number
+        imageUrl:
+          type: string
+
+    ToolCallDebug:
+      type: object
+      description: >-
+        A tool the agent invoked, and what kind of source it hit. Inputs and
+        outputs are deliberately not exposed — the debug panel only reports
+        which tools ran.
+      required:
+        - tool
+        - kind
+      properties:
+        tool:
+          type: string
+        kind:
+          type: string
+          enum: [mcp, knowledge_base, signal]
+        durationMs:
+          type: integer
+          nullable: true
+          description: Wall time of the tool call, in milliseconds.
+
+    DebugInfo:
+      type: object
+      required:
+        - model
+        - promptTokens
+        - completionTokens
+        - totalTokens
+        - toolCalls
+      properties:
+        model:
+          type: string
+        promptTokens:
+          type: integer
+        completionTokens:
+          type: integer
+        totalTokens:
+          type: integer
+        toolCalls:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolCallDebug"
+        safeguard:
+          description: Llama Guard (harmful content) verdict.
+          allOf:
+            - $ref: "#/components/schemas/SafeguardDebug"
+          nullable: true
+        promptInjection:
+          description: Prompt-injection check verdict, GS-0..GS-32.
+          allOf:
+            - $ref: "#/components/schemas/SafeguardDebug"
+          nullable: true
+        guardrailStrategy:
+          allOf:
+            - $ref: "#/components/schemas/GuardrailStrategy"
+          nullable: true
+        guardrailConfig:
+          allOf:
+            - $ref: "#/components/schemas/GuardrailConfig"
+          nullable: true
+        agentMs:
+          type: integer
+          nullable: true
+          description: Agent run time in milliseconds, tool calls and any backup attempts included.
+        escalation:
+          description: Escalation check (ESCALATION_MODE shadow / enforce); codes and probabilities only.
+          allOf:
+            - $ref: "#/components/schemas/EscalationDebug"
+          nullable: true
+
+    EscalationDebug:
+      type: object
+      description: >-
+        Whether the request needs a Clockwise specialist under the HITL policy: the operation asked
+        (Jev choice), the risk cases (Jev noul P(yes) each), the matrix cell for the order's value band,
+        and the reasons. Shadow mode only logs and shows it; enforce also tells the agent.
+      required: [mode, outcome, reasons, risks, confirmedRisks, route, latencyMs]
+      properties:
+        mode:
+          type: string
+        outcome:
+          type: string
+          description: autonomous | verify (a risk case is being verified before a specialist takes over) | hitl
+        case:
+          type: string
+          nullable: true
+          description: The open escalation case, e.g. lost_shipment
+        missing:
+          type: array
+          items:
+            type: string
+          description: Checklist items still to verify (signed_in, own_order, status_delivered, ...)
+        operation:
+          type: string
+          nullable: true
+        operationP:
+          type: number
+          nullable: true
+        cell:
+          type: string
+          nullable: true
+          description: autonomous | conditional | hitl | if_eligible | by_band | risk
+        reasons:
+          type: array
+          items:
+            type: string
+        risks:
+          type: object
+          additionalProperties:
+            type: number
+        confirmedRisks:
+          type: array
+          items:
+            type: string
+        valueBand:
+          type: string
+          nullable: true
+        orderOwner:
+          type: boolean
+          nullable: true
+        route:
+          type: string
+          description: decision | decision+llm | llm | failed
+        decisionModel:
+          type: string
+          nullable: true
+        llm:
+          type: string
+          nullable: true
+        latencyMs:
+          type: integer
+
+    NewsletterSubscribeInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+        firstName:
+          type: string
+
+    NewsletterSubscribeResponse:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
