@@ -88,6 +88,7 @@ clockwise-agenticai/
 │   ├── guardrails/                          ← Hybrid guardrails: decision models, LLM classifiers,
 │   │                                           per-model thresholds, taxonomies (EN/FR)
 │   ├── evals/langsmith/                     ← Golden dataset generation and LangSmith evaluation
+│   ├── evals/multiturn/                     ← Multi-turn memory evaluation
 │   ├── mcp/
 │   │   ├── client/                          ← MCP client (stdio test harness)
 │   │   └── server/                          ← FastMCP server
@@ -400,7 +401,7 @@ The appearance tool accepts English visual features because PostgreSQL uses an E
 
 **Anonymous customer access**: Within an access-gated site session, `/api/concierge/agent` does not require a customer login. Visitors can ask about products, prices, returns, warranty, and shipping. Order-status lookups and order placement require a customer JWT; otherwise, the agent emits a sign-in action for the frontend.
 
-**Memory**: an Upstash Redis rolling window — the most recent turns stay raw, and older history is compressed in the background by a separate summarization model once it passes a token budget. The summarizer rejects a response if Ollama reports a model different from the one requested.
+**Memory**: an Upstash Redis rolling window — the most recent turns stay raw, and older history is compressed in the background by a separate summarization model once it passes a token budget. Each new summary is merged with the previous one, so earlier facts are carried over. The summarizer rejects a response if Ollama reports a model different from the one requested.
 
 **Sessions API** (`/api/sessions/{session_id}`):
 - `GET /summary` — stored summary + raw turn count
@@ -488,6 +489,18 @@ python -m app.evals.langsmith.run_eval --modes simple --llm-judge
 ```
 
 Results appear in LangSmith with one experiment per RAG mode, labelled with the agent model and judge model in metadata.
+
+### Multi-turn memory evaluation
+
+The golden questions are single-turn. This one measures what the concierge still knows late in a conversation: 40 scripted conversations (10 scenarios, EN/FR, 15 or 30 customer turns) state facts early, change one, then ask about them. It compares `overwrite` (each summary replaces the last), `merge` (production: the last summary is merged into the new one) and `full` (no compression).
+
+```bash
+python -m app.evals.multiturn.run_eval --check                 # conversation sizes, no model called
+python -m app.evals.multiturn.run_eval --limit 2 --repeats 1   # quick try
+python -m app.evals.multiturn.run_eval --llm-judge             # everything, 3 repeats
+```
+
+It reports fact recall, stale facts, tokens per fully passed conversation and reply time. Results are written to `data/tests/multiturn/` (not published), not to LangSmith. Only the closing questions run the agent; tokens for the scripted turns are estimated and exclude the knowledge-base LLM.
 
 ### LangSmith cost tracking — custom model pricing
 

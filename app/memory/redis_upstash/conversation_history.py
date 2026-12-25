@@ -114,9 +114,22 @@ def trim_history(session_key: str, keep_from: int) -> None:
     _redis.ltrim(session_key, keep_from, -1)
 
 
-def run_summarization(turns: list[dict[str, Any]]) -> str:
+# Added in front of the conversation when there is an earlier summary: the turns it covers are gone
+# from Redis, so whatever the new summary leaves out is lost for good.
+_PRIOR_SUMMARY_RULE = (
+    "Summary of the earlier part of this conversation (its messages are no longer available):\n"
+    "{prior_summary}\n\n"
+    "Write one updated summary covering both that earlier part and the new messages below. Keep every "
+    "earlier fact that still holds (needs, budget, products, order numbers, decisions, open questions). "
+    "When a new message changes a fact, keep only the new value.\n\n"
+    "New messages:\n"
+)
+
+
+def run_summarization(turns: list[dict[str, Any]], prior_summary: Optional[str] = None) -> str:
     """
     Synchronous. Compress a list of turns to a short context string.
+    prior_summary: the stored summary this one will replace; its facts are carried over.
     Provider is controlled by SUMMARIZATION_PROVIDER (defaults to LLM_PROVIDER).
     Suitable for ThreadPoolExecutor — do not await directly.
     """
@@ -124,6 +137,8 @@ def run_summarization(turns: list[dict[str, Any]]) -> str:
         f"{'User' if t['role'] == 'user' else 'Agent'}: {t['content']}"
         for t in turns
     )
+    if prior_summary:
+        conversation = _PRIOR_SUMMARY_RULE.replace("{prior_summary}", prior_summary) + conversation
     path = Path(_SUMMARIZATION_PROMPT_FILE)
     if not path.is_absolute():
         path = Path(__file__).resolve().parents[3] / path
@@ -196,4 +211,9 @@ def run_summarization(turns: list[dict[str, Any]]) -> str:
             )
         logger.info("Ollama confirmed summarization model %s", reported_model)
 
-    return (response.content or "").strip()
+    text = (response.content or "").strip()
+    if not text:
+        # Nothing is stored then, and turns past AGENT_HISTORY_RAW_TURNS no longer reach the agent.
+        logger.warning("Summarization returned no text: a reasoning model can spend the whole "
+                       "REDIS_HISTORY_SUMMARY_MAX_TOKENS (%d) before writing", _SUMMARY_MAX_TOKENS)
+    return text

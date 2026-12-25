@@ -142,14 +142,15 @@ def _build_debug_info(crew, debug_calls: list, model: Optional[str] = None) -> "
 
 
 async def _compress_session(session_key: str, history: list[dict], snapshot_len: int,
-                            ttl: Optional[int] = None) -> None:
+                            ttl: Optional[int] = None, prior_summary: Optional[str] = None) -> None:
     """Background task: summarize history, persist summary, trim compressed entries.
+    prior_summary is the summary loaded with this history: the new one replaces it, so it is merged in.
     snapshot_len is the Redis list length at the time the snapshot was taken.
     ltrim(key, snapshot_len, -1) drops the compressed entries while preserving
     any turns appended to the list after the snapshot (i.e. the current turn).
     """
     loop = asyncio.get_event_loop()
-    summary = await loop.run_in_executor(_executor, run_summarization, history)
+    summary = await loop.run_in_executor(_executor, run_summarization, history, prior_summary)
     if summary:
         set_summary(session_key, summary, ttl)
         trim_history(session_key, snapshot_len)
@@ -530,7 +531,8 @@ async def concierge_agent(
     # Pass snapshot_len so the background task trims only the compressed entries,
     # preserving the current turn's append_turn calls that run before the response.
     if memory_ok and _token_count(history) >= _HISTORY_MAX_TOKENS:
-        background_tasks.add_task(_compress_session, session_key, history, len(history), keep_for)
+        background_tasks.add_task(_compress_session, session_key, history, len(history), keep_for,
+                                  prior_summary)
 
     # Pass only the last N raw turns to the crew (summary carries older context).
     # _AGENT_HISTORY_RAW_TURNS defaults to 20 (10 rounds) so conversations shorter

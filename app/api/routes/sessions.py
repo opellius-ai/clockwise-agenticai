@@ -123,7 +123,8 @@ async def renew_session(
         raise HTTPException(status_code=404, detail="No history found for this session")
 
     loop = asyncio.get_event_loop()
-    summary = await loop.run_in_executor(_executor, run_summarization, history)
+    # The new summary replaces the stored one, so the stored one is merged into it.
+    summary = await loop.run_in_executor(_executor, run_summarization, history, get_summary(history_key))
 
     if not summary:
         raise HTTPException(status_code=502, detail="Summarization model returned an empty response")
