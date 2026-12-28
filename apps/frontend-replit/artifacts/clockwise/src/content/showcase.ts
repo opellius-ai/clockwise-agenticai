@@ -66,11 +66,8 @@ export type ShowcaseContent = {
       body: string;
       blocks: ShowcaseBlock[];   // paragraphs and lists (the design principles)
     };
-    // Optional sections rendered as paragraphs and lists: product decisions (after Purpose),
-    // what would be measured in production and what's next (after the milestones).
+    // Optional section rendered as paragraphs and lists, after Purpose.
     decisions?: { title: string; blocks: ShowcaseBlock[] };
-    measure?: { title: string; blocks: ShowcaseBlock[] };
-    next?: { title: string; blocks: ShowcaseBlock[] };
     architecture: {
       title: string;
       rows: Array<{ layer: string; tech: string }>;
@@ -312,8 +309,6 @@ function parseShowcase(raw: string): ShowcaseContent {
 
   const purpose = extractSection(behind.body, "purpose", 3);
   const decisions = optionalSection(behind.body, "decisions", 3);
-  const measure = optionalSection(behind.body, "measure", 3);
-  const next = optionalSection(behind.body, "next", 3);
   const architecture = extractSection(behind.body, "architecture", 3);
   const justification = extractSection(behind.body, "justification", 3);
   const retrieval = extractSection(justification.body, "retrieval", 4);
@@ -393,8 +388,6 @@ function parseShowcase(raw: string): ShowcaseContent {
         blocks: parseBlocks(purpose.body),
       },
       decisions: decisions ? { title: decisions.title, blocks: parseBlocks(decisions.body) } : undefined,
-      measure: measure ? { title: measure.title, blocks: parseBlocks(measure.body) } : undefined,
-      next: next ? { title: next.title, blocks: parseBlocks(next.body) } : undefined,
       architecture: {
         title: architecture.title,
         rows: parseTable(architecture.body),

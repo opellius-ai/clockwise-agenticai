@@ -106,7 +106,7 @@ Cet extrait provient d’une exécution réelle, le 26 novembre 2026 : le Concie
 
 #### Concierge {#reply}
 
-Oui, nous proposons plusieurs modèles correspondant à votre budget, notamment l’**Aster Chronograph de Verdier & Fils** à **2 925 €**, la **Regal Moonphase de Château Solane** à **3 350 €**…
+Oui, nous proposons plusieurs modèles correspondant à votre budget, notamment l'Aster Chronograph de Verdier & Fils à 2 925 €, la Regal Moonphase de Château Solane à 3 350 €, ou encore la Riviera Automatic de Fontenay & Roux à 15 800 €. Souhaitez-vous plus de détails sur l'un de ces modèles ou recherchez-vous un style particulier ?
 
 #### Recherche par fourchette de prix {#tool-response}
 
@@ -262,23 +262,6 @@ Un jeu de **20 questions de référence** a été construit pour couvrir des cas
 * Le coût est injecté pour chaque exécution via `crew.usage_metrics`, car CrewAI contourne les callbacks LangChain que LangSmith utilise normalement pour calculer automatiquement les coûts.
 * **Calibrage du contrôle d’escalade :** sur 25 questions de support étiquetées, l’affinage des définitions l’a fait passer de 4 à 8 des 12 cas qui relèvent d’un humain, et 8 des 9 cas signalés étaient justes ; deux des échecs restants sont des cas douaniers, hors périmètre pour l’instant.
 * **Tests :** 159 tests unitaires couvrent les garde-fous, la politique d’escalade et le contrôle des commandes ; une console de test locale rejoue 65 prompts et conversations contre l’agent, avec vérifications automatiques et retours de relecture.
-
-### Ce que je mesurerais en production {#measure}
-
-* **Taux de résolution autonome :** conversations closes sans spécialiste.
-* **Précision et rappel de l’escalade :** d’après les retours des spécialistes sur les dossiers transmis.
-* **Faux blocages :** questions légitimes refusées par les garde-fous, sur un échantillon relu.
-* **Taux de transfert :** la part des contrôles que les modèles de décision transmettent au LLM, et la latence ajoutée.
-* **Coût par conversation** et **temps de réponse au 95e centile**.
-* **Commandes passées** depuis les conversations avec le Concierge.
-
-### Prochaines étapes {#next}
-
-* Activer le contrôle d’escalade, une fois ses verdicts en mode observation relus.
-* Un vrai transfert : une file de dossiers et des notifications pour les spécialistes. Aujourd’hui la décision est prise, mais aucun ticket n’est créé.
-* Des outils d’action soumis à approbation : retours, remboursements et changements d’adresse.
-* Les cas douane, police et assureur, et les échecs de vérification d’identité, volontairement hors périmètre pour l’instant.
-* Mesurer par benchmark les seuils encore estimés : S14, les risques OWASP plus récents et les questions en français.
 
 ## Voir le système en action {#cta}
 

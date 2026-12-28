@@ -104,7 +104,7 @@ Captured from a live run on 26 November 2026 — the concierge detects the custo
 
 #### Concierge {#reply}
 
-Yes, we have several exquisite timepieces under 20,000 euros, including the **Verdier & Fils Aster Chronograph** at **2,925 EUR**, the **Château Solane Regal Moonphase** at **3,350 EUR**…
+Yes, we have several exquisite timepieces under 20,000 euros, including the Verdier & Fils Aster Chronograph at 2,925 EUR, the Château Solane Regal Moonphase at 3,350 EUR, the Belmont Chronométrie Heritage Sector at 3,775 EUR, the Aurelian Genève Marine Dual Time at 4,200 EUR, the Solenne Manufacture Celestial Ultra Thin at 5,050 EUR, the Vertholt Genève Avenue Small Seconds at 5,900 EUR, the Grandval Chronographes Imperial GMT at 6,325 EUR, the Le Marchal Nocturne Classic at 9,250 EUR, the Castellane Frères Alpine Date at 9,250 EUR, and the Fontenay & Roux Riviera Automatic at 15,800 EUR. Is there a particular brand or style among these that catches your eye?
 
 #### Price Range Search {#tool-response}
 
@@ -260,23 +260,6 @@ A 20-question golden dataset has been built, spanning simple, multi-step, and ad
 - Cost injected per run via `crew.usage_metrics`, since CrewAI bypasses the LangChain callbacks LangSmith normally uses to compute cost automatically.
 - **Escalation check calibration:** on 25 labelled support questions, refining the case definitions raised it from 4 to 8 of the 12 cases that need a person, and 8 of the 9 cases it flagged were right; two of the remaining misses are customs cases, out of scope for now.
 - **Tests:** 159 unit tests cover the guardrails, the escalation policy and the order gate; a local test console runs 65 scripted prompts and conversations against the agent, with automatic checks and reviewer feedback.
-
-### What I'd Measure in Production {#measure}
-
-- **Autonomous resolution rate:** conversations closed without a specialist.
-- **Escalation precision and recall:** from specialists' feedback on the cases handed to them.
-- **False blocks:** legitimate questions refused by the guardrails, from a sampled review.
-- **Handover rate:** the share of checks the decision models hand to the LLM, and the latency it adds.
-- **Cost per conversation** and **95th-percentile response time**.
-- **Orders placed** from concierge conversations.
-
-### What's Next {#next}
-
-- Switch the escalation check on, once its shadow-mode verdicts have been reviewed.
-- A real handover: a case queue and notifications for specialists. Today the decision is made, but no ticket is created.
-- Action tools behind approval: returns, refunds and address changes.
-- Customs, police and insurer cases, and failed identity checks, deliberately out of scope for now.
-- Benchmark the thresholds that are still estimates: S14, the newer OWASP risks, and the French questions.
 
 ## See It Running {#cta}
 

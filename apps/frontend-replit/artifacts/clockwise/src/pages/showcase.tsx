@@ -142,7 +142,7 @@ function TryDemo({ label, className = "" }: { label: string; className?: string 
   );
 }
 
-/** A titled section of paragraphs and lists (Purpose, Product Decisions, What I'd Measure, What's Next). */
+/** A titled section of paragraphs and lists (Purpose, Product Decisions). */
 function BlocksSection({ section, className = "" }: { section?: { title: string; blocks: ShowcaseBlock[] }; className?: string }) {
   if (!section) return null;
   return (
@@ -514,10 +514,6 @@ export default function Showcase() {
               ))}
             </Accordion>
           </div>
-
-          {/* What would be measured in production, and what's next */}
-          <BlocksSection section={showcase.behind.measure} className="mt-20" />
-          <BlocksSection section={showcase.behind.next} />
 
           <TryDemo label={showcase.cta.tryDemo} className="mt-20" />
         </div>
